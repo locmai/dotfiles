@@ -12,11 +12,11 @@ alias gA='git add --update'
 alias gc='git commit'
 alias gco='git checkout'
 alias gcob='git checkout -b'
-alias q='pi --model claude-haiku-4-5 -p'
+alias q='claude --model haiku -p'
 f() {
   local input="$*"
   [ -z "$input" ] && input="$(cat)"
-  pi --model claude-haiku-4-5 -nt --no-session -p "Refine this text, fix grammar and typos, do not use em dash. Output only the refined text, nothing else.
+  claude --model haiku --tools "" --no-session-persistence -p "Refine this text, fix grammar and typos, do not use em dash. Output only the refined text, nothing else.
 
 $input"
 }

@@ -20,7 +20,7 @@ os.environ["PATH"] = os.pathsep.join(
     )
 )
 
-AGENTS = {"pi", "codex"}
+AGENTS = {"claude", "codex"}
 BLOCKED = re.compile(
     r"\[(?:y(?:es)?|n(?:o)?)/(?:y(?:es)?|n(?:o)?)\]"
     r"|\b(?:press|hit)\s+(?:enter|return)\b"

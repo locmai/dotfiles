@@ -22,7 +22,7 @@ live in `~/.aliases_axon`, which is sourced when present but never tracked.
 - `hosts/`: one file per machine, each importing the modules it needs
   - `hosts/hardware/`: generated hardware configuration for NixOS hosts
 - `modules/`: composable modules that hosts mix and match
-  - `agents`: Claude Code and Pi configuration, linked from `~/projects/lmai/agent-setup`
+  - `agents`: Claude Code configuration, linked from `~/projects/lmai/agent-setup`
   - `cli`: shell tools, language servers, Kubernetes and IaC tooling
   - `dotfiles`: the actual config files under `modules/dotfiles/home`
   - `gui`: desktop applications, fonts, and system defaults

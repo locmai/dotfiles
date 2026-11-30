@@ -137,7 +137,6 @@
     ++ (with pkgs.unstable; [
       # AI agents, tracked on unstable so they stay current
       claude-code
-      pi-coding-agent
       rtk
 
       # MCP servers

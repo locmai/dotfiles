@@ -13,13 +13,6 @@
         force = true;
         source = config.lib.file.mkOutOfStoreSymlink "${agentSetup}/${path}";
       };
-
-      linkDir =
-        path:
-        (link path)
-        // {
-          recursive = true;
-        };
     in
     {
       home.file = {
@@ -27,17 +20,10 @@
         ".claude/settings.json" = link "settings.json";
         ".claude/settings.local.json" = link "settings.local.json";
         ".mcp.json" = link ".mcp.json";
-
-        # Pi reads the same instructions as Claude Code
-        ".pi/agent/AGENTS.md" = link "CLAUDE.md";
-        ".pi/agent/settings.json" = link "pi/settings.json";
-        # pi-mcp-adapter reads mcp-adapter.json, not the old mcp.json path
-        ".pi/agent/mcp-adapter.json" = link "pi/mcp-adapter.json";
-        ".pi/agent/themes" = linkDir "pi/themes";
       };
 
       # Claude Code searches only ~/.claude/skills, so the locally owned skills/
-      # and the vendored pstack/ have to be flattened into that one directory,
+      # and the cursor-team-kit/ copies have to be flattened into that one directory,
       # one symlink per skill. Done in activation instead of home.file so the
       # skill list is read at activation time rather than at eval time, which
       # would make evaluation depend on a checkout outside the flake.
@@ -58,7 +44,7 @@
             esac
           done
 
-          for src in "${agentSetup}"/skills/*/ "${agentSetup}"/pstack/*/; do
+          for src in "${agentSetup}"/skills/*/ "${agentSetup}"/cursor-team-kit/*/; do
             [ -d "$src" ] || continue
             run ln -sfn "''${src%/}" "$skills/$(basename "$src")"
           done

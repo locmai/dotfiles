@@ -21,11 +21,6 @@
     "llvm"
   ];
 
-  # Only published as a cask, not a formula
-  homebrew.casks = [
-    "copilot-cli"
-  ];
-
   # nix-darwin owns /etc/zshrc, which loads the Nix environment. Completion and
   # prompt initialization are handled by zinit in the dotfiles instead.
   programs.zsh = {

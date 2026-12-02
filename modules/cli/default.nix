@@ -137,6 +137,7 @@
     ++ (with pkgs.unstable; [
       # AI agents, tracked on unstable so they stay current
       claude-code
+      github-copilot-cli
       rtk
 
       # MCP servers

@@ -20,6 +20,10 @@
         ".claude/settings.json" = link "settings.json";
         ".claude/settings.local.json" = link "settings.local.json";
         ".mcp.json" = link ".mcp.json";
+        # Generated from .mcp.json by agent-setup/scripts/gen-mcp.py because
+        # Cursor and Copilot CLI use different schemas than Claude Code.
+        ".cursor/mcp.json" = link "mcp/cursor.json";
+        ".copilot/mcp-config.json" = link "mcp/copilot.json";
       };
 
       # Claude Code searches only ~/.claude/skills, so the locally owned skills/

@@ -104,6 +104,23 @@ Nix files are formatted with `nixfmt` (RFC style): run `make fmt` before
 committing, and `make check` plus a `make build` for the affected host to
 validate a change.
 
+## Meson build and tests
+
+Meson and Ninja ship in the flake dev shell and wrap the repo's existing checks
+(Nix syntax, `nixfmt` formatting, `scripts/rebuild.py`, Makefile targets):
+
+```sh
+nix develop
+meson setup build
+meson compile -C build
+meson test -C build
+```
+
+`make test` runs the same three steps. Tests are grouped into the `nix`,
+`scripts` and `make` suites (`meson test -C build --suite nix`). The slow
+`nix flake check` is opt-in: `meson configure build -Dflake_check=enabled`.
+Meson never activates a system; that remains `make switch`.
+
 ## Installation
 
 ### macOS

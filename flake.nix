@@ -108,5 +108,23 @@
         "aarch64-darwin"
         "x86_64-linux"
       ] (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+
+      devShells =
+        nixpkgs.lib.genAttrs
+          [
+            "aarch64-darwin"
+            "x86_64-linux"
+          ]
+          (system: {
+            default = nixpkgs.legacyPackages.${system}.mkShell {
+              packages = with nixpkgs.legacyPackages.${system}; [
+                meson
+                ninja
+                python3
+                nixfmt
+                nixfmt-tree
+              ];
+            };
+          });
     };
 }

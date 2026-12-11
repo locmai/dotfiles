@@ -1,0 +1,6 @@
+option(
+  'flake_check',
+  type: 'feature',
+  value: 'disabled',
+  description: 'Add `nix flake check` to the test suite (slow, evaluates every host)',
+)

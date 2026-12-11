@@ -1,5 +1,5 @@
 .POSIX:
-.PHONY: default build diff switch update fmt check clean optimise
+.PHONY: default build diff switch update fmt check clean optimise test
 
 # Override with `make switch host=nixos` to build a different machine
 host ?= $(shell hostname -s)
@@ -31,3 +31,9 @@ clean:
 
 optimise:
 	nix store optimise
+
+# Meson wraps the repo checks; run inside `nix develop` for meson and ninja
+test:
+	meson setup build --reconfigure >/dev/null 2>&1 || meson setup build
+	meson compile -C build
+	meson test -C build --print-errorlogs

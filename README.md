@@ -116,10 +116,20 @@ meson compile -C build
 meson test -C build
 ```
 
-`make test` runs the same three steps. Tests are grouped into the `nix`,
-`scripts` and `make` suites (`meson test -C build --suite nix`). The slow
-`nix flake check` is opt-in: `meson configure build -Dflake_check=enabled`.
-Meson never activates a system; that remains `make switch`.
+`make test` runs the same three steps.
+
+Tests follow the layout used by Nix itself: each test is a bash script under
+`tests/functional/<suite>/`, listed in that directory's `meson.build`.
+
+```sh
+meson test -C build --suite nix     # one group (nix, scripts, make)
+meson test -C build --verbose syntax  # one test, with its output
+tests/functional/nix/syntax.sh      # run a script directly, without meson
+```
+
+The slow `nix flake check` test (`nix-slow` suite) is opt-in:
+`meson configure build -Dflake_check=enabled`. Meson never activates a system;
+that remains `make switch`.
 
 ## Installation
 

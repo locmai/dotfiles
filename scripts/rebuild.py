@@ -17,7 +17,7 @@ import sys
 import tempfile
 import urllib.request
 
-DARWIN_REBUILD_FLAKE = "nix-darwin/nix-darwin-26.05#darwin-rebuild"
+DARWIN_REBUILD_FLAKE = "nix-darwin/nix-darwin-26.11#darwin-rebuild"
 
 
 def run_installer(url: str, shell: str, env: dict[str, str] | None = None) -> None:

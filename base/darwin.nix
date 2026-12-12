@@ -37,7 +37,7 @@ in
   security.pam.services.sudo_local.touchIdAuth = true;
 
   home-manager.users.${username} = {
-    home.stateVersion = lib.mkDefault "25.05";
+    home.stateVersion = lib.mkDefault "26.11";
     home.enableNixpkgsReleaseCheck = false;
     programs.home-manager.enable = lib.mkDefault true;
   };

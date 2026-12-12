@@ -39,7 +39,7 @@ platform file from `platform.parsed.kernel.name`.
 
 ## Inputs and overlays
 
-The flake tracks the `26.05` releases of nixpkgs, nix-darwin, and
+The flake tracks the `26.11` releases of nixpkgs, nix-darwin, and
 home-manager, with `nixpkgs-unstable` alongside them. `nixos-hardware` supplies
 the ThinkPad profile, and [`sofka`](https://github.com/nklmilojevic/sofka)
 provides its overlay.

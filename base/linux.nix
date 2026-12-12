@@ -18,8 +18,6 @@ in
       efi.canTouchEfiVariables = true;
       timeout = 0;
     };
-    initrd.systemd.enable = true;
-    initrd.verbose = false;
     consoleLogLevel = 0;
     kernelParams = [
       "quiet"
@@ -157,12 +155,12 @@ in
   };
 
   home-manager.users.${username} = {
-    home.stateVersion = "25.11";
+    home.stateVersion = "26.11";
     home.enableNixpkgsReleaseCheck = false;
     programs.home-manager.enable = true;
   };
 
   # This value determines the NixOS release from which the default settings for
   # stateful data were taken. Read the documentation before changing it.
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.11";
 }

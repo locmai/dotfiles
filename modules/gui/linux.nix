@@ -10,7 +10,7 @@
     numix-icon-theme-circle
 
     # Qt integration for a Wayland session
-    libsForQt5.qt5.qttools
+    qt5.qttools
     qt6.qtwayland
   ];
 

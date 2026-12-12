@@ -45,8 +45,7 @@
       NSAutomaticPeriodSubstitutionEnabled = false;
       NSAutomaticQuoteSubstitutionEnabled = false;
       NSAutomaticSpellingCorrectionEnabled = false;
-      # AeroSpace and SketchyBar replace the menu bar
-      _HIHideMenuBar = true;
+      _HIHideMenuBar = false;
     };
     CustomUserPreferences = {
       "com.apple.Safari" = {

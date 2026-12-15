@@ -22,7 +22,7 @@ live in `~/.aliases_axon`, which is sourced when present but never tracked.
 - `hosts/`: one file per machine, each importing the modules it needs
   - `hosts/hardware/`: generated hardware configuration for NixOS hosts
 - `modules/`: composable modules that hosts mix and match
-  - `agents`: Claude Code configuration, linked from `~/projects/lmai/agent-setup`
+  - `agents`: shared `skillshare` config and public skills (`modules/agents/skillshare/`), plus optional links to `~/projects/lmai/agent-setup` when present
   - `cli`: shell tools, language servers, Kubernetes and IaC tooling
   - `dotfiles`: the actual config files under `modules/dotfiles/home`
   - `gui`: desktop applications, fonts, and system defaults
@@ -31,6 +31,7 @@ live in `~/.aliases_axon`, which is sourced when present but never tracked.
   - `work`: work-specific packages and casks
 - `pkgs/`: custom packages, exposed as `pkgs.unofficial.<name>`
 - `scripts/rebuild.py`: platform wrapper around `nixos-rebuild` and `darwin-rebuild`
+- `.githooks/pre-commit`: pre-commit hook running `trivy` secret scanning, a private-link guard, and `skillshare audit`
 - `.github/workflows/test.yaml`: builds every host on Linux and macOS runners
 
 Modules follow the same shape: `default.nix` as the entrypoint, with
@@ -41,8 +42,9 @@ platform file from `platform.parsed.kernel.name`.
 
 The flake tracks the `26.11` releases of nixpkgs, nix-darwin, and
 home-manager, with `nixpkgs-unstable` alongside them. `nixos-hardware` supplies
-the ThinkPad profile, and [`sofka`](https://github.com/nklmilojevic/sofka)
-provides its overlay.
+the ThinkPad profile, [`sofka`](https://github.com/nklmilojevic/sofka)
+provides its overlay, and [`skillshare`](https://github.com/runkids/skillshare)
+is overlaid onto `pkgs.unstable`.
 
 Two overlays are applied to every host:
 
@@ -70,6 +72,21 @@ file.
 Adding a new dotfile only requires dropping it in the right place under
 `modules/dotfiles/home` and rebuilding once so the symlink is created.
 
+## Agents and skills
+
+Shared AI agent skills and `skillshare` configuration live under
+`modules/agents/skillshare/`. Home-manager symlinks `config.yaml` and `skills/`
+directly into `~/.config/skillshare/` so `skillshare install`, `uninstall`, and
+`move` write into this checkout without a rebuild. Activation runs
+`skillshare sync` to distribute skills across all configured targets (`claude`,
+`copilot`, `cursor`, `opencode`, `pi`, and `universal`).
+
+Private work-only configuration (`CLAUDE.md`, `settings*.json`, MCP configs,
+and internal skills) remains in `~/projects/lmai/agent-setup`. When that
+checkout is present, activation links its files and exposes its skill folders
+to `skillshare` via gitignored `_agent-setup` and `_cursor-team-kit` symlinks
+(`follow_source_links: true`). Non-work hosts skip these links cleanly.
+
 ## Usage
 
 Diff the pending configuration against the running system, then apply it:
@@ -92,6 +109,7 @@ make diff      # show what would change
 make update    # update flake.lock
 make fmt       # format all Nix files
 make check     # nix flake check
+make hooks     # enable .githooks/ (trivy secret scan + skillshare audit)
 make clean     # collect garbage older than 30 days
 make optimise  # deduplicate the Nix store
 ```

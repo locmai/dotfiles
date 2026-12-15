@@ -138,7 +138,7 @@
       # AI agents, tracked on unstable so they stay current
       claude-code
       github-copilot-cli
-      grok-cli
+      grok-build
       rtk
       skillshare
 

@@ -21,7 +21,7 @@ hostname; override with `make <target> host=nixos`.
 - `make update` — `nix flake update`
 - `make fmt` — format all Nix with `nixfmt-tree`
 - `make check` — `nix flake check`
-- `make hooks` — configure git to use `.githooks/` (secret scan + skillshare audit on pre-commit)
+- `make hooks` — configure git to use `.githooks/` (secret scan on pre-commit)
 - `make clean` — garbage-collect old generations
 - `make optimise` — `nix store optimise`
 
@@ -38,9 +38,9 @@ module can symlink to the live checkout wherever it is cloned.
 - `modules/` — feature modules: `cli`, `gui`, `hyprland`, `agents`, `personal`,
   `work`, and `dotfiles`. Modules follow the `default.nix` +
   `linux.nix`/`darwin.nix` split where behavior diverges.
-- `modules/agents/skillshare/` — shared `skillshare` config and public skills,
-  symlinked to `~/.config/skillshare/` so `skillshare` commands write into the
-  checkout; private `agent-setup` skills are linked in locally at activation
+- `modules/agents/skillshare/` — global `skillshare` config and skills source path
+  (`config.yaml` in git; `skills/` symlinked at activation to `~/projects/locmai/skills`
+  for `skillshare push`/`pull`); private `agent-setup` skills linked at activation
 - `modules/dotfiles/home/` — plain config files mirrored to `$HOME`; symlinked to
   the checkout (not copied to the store) so edits apply without a rebuild
 - `pkgs/` — custom packages exposed as `pkgs.unofficial.<name>`

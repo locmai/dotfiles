@@ -22,7 +22,7 @@ live in `~/.aliases_axon`, which is sourced when present but never tracked.
 - `hosts/`: one file per machine, each importing the modules it needs
   - `hosts/hardware/`: generated hardware configuration for NixOS hosts
 - `modules/`: composable modules that hosts mix and match
-  - `agents`: shared `skillshare` config and public skills (`modules/agents/skillshare/`), plus optional links to `~/projects/lmai/agent-setup` when present
+  - `agents`: `skillshare` module (`modules/agents/skillshare/`; `skills/` → `~/projects/locmai/skills`), plus optional links to `~/projects/lmai/agent-setup` when present
   - `cli`: shell tools, language servers, Kubernetes and IaC tooling
   - `dotfiles`: the actual config files under `modules/dotfiles/home`
   - `gui`: desktop applications, fonts, and system defaults
@@ -31,7 +31,7 @@ live in `~/.aliases_axon`, which is sourced when present but never tracked.
   - `work`: work-specific packages and casks
 - `pkgs/`: custom packages, exposed as `pkgs.unofficial.<name>`
 - `scripts/rebuild.py`: platform wrapper around `nixos-rebuild` and `darwin-rebuild`
-- `.githooks/pre-commit`: pre-commit hook running `trivy` secret scanning, a private-link guard, and `skillshare audit`
+- `.githooks/pre-commit`: pre-commit hook running `trivy` secret scanning
 - `.github/workflows/test.yaml`: builds every host on Linux and macOS runners
 
 Modules follow the same shape: `default.nix` as the entrypoint, with
@@ -74,12 +74,13 @@ Adding a new dotfile only requires dropping it in the right place under
 
 ## Agents and skills
 
-Shared AI agent skills and `skillshare` configuration live under
-`modules/agents/skillshare/`. Home-manager symlinks `config.yaml` and `skills/`
-directly into `~/.config/skillshare/` so `skillshare install`, `uninstall`, and
-`move` write into this checkout without a rebuild. Activation runs
-`skillshare sync` to distribute skills across all configured targets (`claude`,
-`copilot`, `cursor`, `opencode`, `pi`, and `universal`).
+The `skillshare` module under `modules/agents/skillshare/` holds `config.yaml`
+in git. At activation, `modules/agents/skillshare/skills` is linked to
+[`locmai/skills`](https://github.com/locmai/skills) at `~/projects/locmai/skills`;
+home-manager mirrors both paths under `~/.config/skillshare/` so `skillshare push`
+and `pull` use that repository (`git_root: root`).
+Activation runs `skillshare sync` to distribute skills across configured targets
+(`claude`, `copilot`, `cursor`, `opencode`, `pi`, and `universal`).
 
 Private work-only configuration (`CLAUDE.md`, `settings*.json`, MCP configs,
 and internal skills) remains in `~/projects/lmai/agent-setup`. When that
@@ -109,7 +110,7 @@ make diff      # show what would change
 make update    # update flake.lock
 make fmt       # format all Nix files
 make check     # nix flake check
-make hooks     # enable .githooks/ (trivy secret scan + skillshare audit)
+make hooks     # enable .githooks/ (trivy secret scan)
 make clean     # collect garbage older than 30 days
 make optimise  # deduplicate the Nix store
 ```

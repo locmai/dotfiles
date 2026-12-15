@@ -18,16 +18,33 @@ in
       repoRoot =
         if invocationDir != "" then invocationDir else "${config.home.homeDirectory}/${dotfilesRoot}";
       skillshareRoot = "${repoRoot}/modules/agents/skillshare";
+      skillsRepo = "${config.home.homeDirectory}/projects/locmai/skills";
+      skillsCheckout = "${skillsRepo}/skills";
       agentSetup = "${config.home.homeDirectory}/projects/lmai/agent-setup";
     in
     {
-      # Symlink directly into the checkout so `skillshare install/uninstall`
-      # writes into the dotfiles repo without needing a rebuild.
+      # config.yaml lives in the module tree; skills/ is a symlink into
+      # ~/projects/locmai/skills (created before linkGeneration).
       home.file = {
         ".config/skillshare/config.yaml".source =
           config.lib.file.mkOutOfStoreSymlink "${skillshareRoot}/config.yaml";
         ".config/skillshare/skills".source = config.lib.file.mkOutOfStoreSymlink "${skillshareRoot}/skills";
       };
+
+      home.activation.skillshareSkills = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+        skillshareSkills="${skillshareRoot}/skills"
+        skillsCheckout="${skillsCheckout}"
+        if [ -d "${skillsRepo}" ]; then
+          run mkdir -p "${skillshareRoot}"
+          if [ -e "$skillshareSkills" ] && [ ! -L "$skillshareSkills" ]; then
+            echo "home-manager: ${skillshareRoot}/skills is not a symlink; refusing to replace" >&2
+            exit 1
+          fi
+          run ln -sfn "$skillsCheckout" "$skillshareSkills"
+        elif [ -L "$skillshareSkills" ]; then
+          run rm -f "$skillshareSkills"
+        fi
+      '';
 
       # Private work-only agent config (CLAUDE.md, settings, MCP, and internal
       # skills) lives in a separate checkout. Link it at activation time only

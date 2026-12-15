@@ -161,11 +161,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797269238,
-        "narHash": "sha256-sC+rjOzW97ujNebYEcX7axcA/0LaClCVLrIEXQ+WLRw=",
+        "lastModified": 1797322181,
+        "narHash": "sha256-VX5ZLlECBeceXbsAh22ugL8LDOyaoMUoOFr1X3sGUzo=",
         "owner": "runkids",
         "repo": "skillshare",
-        "rev": "4ffc5885966fb276945c04ea8919bbd8f8e87ef6",
+        "rev": "fb8c1095b6191d3d5219347cce8d6ec1ed7856a4",
         "type": "github"
       },
       "original": {

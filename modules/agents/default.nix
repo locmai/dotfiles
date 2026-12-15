@@ -1,57 +1,96 @@
-{ config, lib, ... }:
-
 {
-  config.home-manager.users.${config.primaryUser.username} =
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  username = config.primaryUser.username;
+  dotfilesRoot = config.dotfilesRoot;
+in
+{
+  config.home-manager.users.${username} =
     { config, lib, ... }:
 
     let
-      # Agent configuration lives in its own repository so it can be shared with
-      # non-Nix machines. Symlink into that checkout when it is present.
+      invocationDir = builtins.getEnv "DOTFILES_DIR";
+      repoRoot =
+        if invocationDir != "" then invocationDir else "${config.home.homeDirectory}/${dotfilesRoot}";
+      skillshareRoot = "${repoRoot}/modules/agents/skillshare";
       agentSetup = "${config.home.homeDirectory}/projects/lmai/agent-setup";
-
-      link = path: {
-        force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${agentSetup}/${path}";
-      };
     in
     {
+      # Symlink directly into the checkout so `skillshare install/uninstall`
+      # writes into the dotfiles repo without needing a rebuild.
       home.file = {
-        ".claude/CLAUDE.md" = link "CLAUDE.md";
-        ".claude/settings.json" = link "settings.json";
-        ".claude/settings.local.json" = link "settings.local.json";
-        ".mcp.json" = link ".mcp.json";
-        # Generated from .mcp.json by agent-setup/scripts/gen-mcp.py because
-        # Cursor and Copilot CLI use different schemas than Claude Code.
-        ".cursor/mcp.json" = link "mcp/cursor.json";
-        ".copilot/mcp-config.json" = link "mcp/copilot.json";
+        ".config/skillshare/config.yaml".source =
+          config.lib.file.mkOutOfStoreSymlink "${skillshareRoot}/config.yaml";
+        ".config/skillshare/skills".source = config.lib.file.mkOutOfStoreSymlink "${skillshareRoot}/skills";
       };
 
-      # Claude Code searches only ~/.claude/skills, so the locally owned skills/
-      # and the cursor-team-kit/ copies have to be flattened into that one directory,
-      # one symlink per skill. Done in activation instead of home.file so the
-      # skill list is read at activation time rather than at eval time, which
-      # would make evaluation depend on a checkout outside the flake.
-      home.activation.claudeSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        skills="${config.home.homeDirectory}/.claude/skills"
-        if [ -d "${agentSetup}" ]; then
-          # An earlier generation managed this path as a single store symlink
-          if [ -L "$skills" ]; then
-            run rm -f "$skills"
-          fi
-          run mkdir -p "$skills"
+      # Private work-only agent config (CLAUDE.md, settings, MCP, and internal
+      # skills) lives in a separate checkout. Link it at activation time only
+      # when that checkout is present so non-work hosts have no dangling links.
+      home.activation.agentSetup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        homeDir="${config.home.homeDirectory}"
+        agentSetup="${agentSetup}"
+        skillsSrc="${skillshareRoot}/skills"
 
-          # Drop links for skills that no longer exist in the checkout
-          for link in "$skills"/*; do
+        # Clean up legacy per-skill symlinks written directly into ~/.claude/skills
+        # before skillshare took over distribution.
+        claudeSkills="$homeDir/.claude/skills"
+        if [ -d "$claudeSkills" ]; then
+          for link in "$claudeSkills"/*; do
             [ -L "$link" ] || continue
             case "$(readlink "$link")" in
-              ${agentSetup}/*) [ -e "$link" ] || run rm -f "$link" ;;
+              "$agentSetup"/*) run rm -f "$link" ;;
             esac
           done
+        fi
 
-          for src in "${agentSetup}"/skills/*/ "${agentSetup}"/cursor-team-kit/*/; do
-            [ -d "$src" ] || continue
-            run ln -sfn "''${src%/}" "$skills/$(basename "$src")"
+        if [ -d "$agentSetup" ]; then
+          link_if_exists() {
+            src="$1"
+            dst="$2"
+            if [ -e "$src" ]; then
+              run mkdir -p "$(dirname "$dst")"
+              run ln -sfn "$src" "$dst"
+            fi
+          }
+
+          link_if_exists "$agentSetup/CLAUDE.md" "$homeDir/.claude/CLAUDE.md"
+          link_if_exists "$agentSetup/settings.json" "$homeDir/.claude/settings.json"
+          link_if_exists "$agentSetup/settings.local.json" "$homeDir/.claude/settings.local.json"
+          link_if_exists "$agentSetup/.mcp.json" "$homeDir/.mcp.json"
+          # Generated from .mcp.json by agent-setup/scripts/gen-mcp.py because
+          # Cursor and Copilot CLI use different schemas than Claude Code.
+          link_if_exists "$agentSetup/mcp/cursor.json" "$homeDir/.cursor/mcp.json"
+          link_if_exists "$agentSetup/mcp/copilot.json" "$homeDir/.copilot/mcp-config.json"
+
+          # Expose work skills to skillshare via gitignored first-level links
+          # (requires follow_source_links: true in config.yaml).
+          if [ -d "$skillsSrc" ]; then
+            if [ -d "$agentSetup/skills" ]; then
+              run ln -sfn "$agentSetup/skills" "$skillsSrc/_agent-setup"
+            fi
+            if [ -d "$agentSetup/cursor-team-kit" ]; then
+              run ln -sfn "$agentSetup/cursor-team-kit" "$skillsSrc/_cursor-team-kit"
+            fi
+          fi
+        else
+          # Remove stale local links if the private checkout is absent
+          for name in _agent-setup _cursor-team-kit; do
+            if [ -L "$skillsSrc/$name" ]; then
+              run rm -f "$skillsSrc/$name"
+            fi
           done
+        fi
+      '';
+
+      home.activation.skillshareSync = lib.hm.dag.entryAfter [ "agentSetup" ] ''
+        if [ -f "${config.home.homeDirectory}/.config/skillshare/config.yaml" ]; then
+          run ${pkgs.unstable.skillshare}/bin/skillshare sync -g --quiet || true
         fi
       '';
     };

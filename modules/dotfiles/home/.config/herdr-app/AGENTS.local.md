@@ -24,3 +24,5 @@ Changes from the defaults in `keys.json`:
 - `cmd-h`, `cmd-j`, `cmd-k`, `cmd-l` move focus between panes, vim style.
   This takes `cmd-h` away from `app.hide`.
 - `cmd-shift-t` opens a new tab running `claude`.
+- `cmd-1` to `cmd-9` select agents by navigation order (`agent.select:N`)
+  instead of tabs. Tabs are still reachable with `cmd-shift-[` / `cmd-shift-]`.

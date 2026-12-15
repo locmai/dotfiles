@@ -1,0 +1,4 @@
+# Generic skills migrated into locmai/dotfiles; ignore duplicates in the
+# private agent-setup checkout until they are removed upstream.
+_agent-setup/package-install
+_agent-setup/skill-audit

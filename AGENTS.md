@@ -37,6 +37,9 @@ module can symlink to the live checkout wherever it is cloned.
 - `modules/` — feature modules: `cli`, `gui`, `hyprland`, `agents`, `personal`,
   `work`, and `dotfiles`. Modules follow the `default.nix` +
   `linux.nix`/`darwin.nix` split where behavior diverges.
+- `modules/agents/skillshare/` — shared `skillshare` config and public skills,
+  symlinked to `~/.config/skillshare/` so `skillshare` commands write into the
+  checkout; private `agent-setup` skills are linked in locally at activation
 - `modules/dotfiles/home/` — plain config files mirrored to `$HOME`; symlinked to
   the checkout (not copied to the store) so edits apply without a rebuild
 - `pkgs/` — custom packages exposed as `pkgs.unofficial.<name>`

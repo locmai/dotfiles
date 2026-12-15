@@ -1,10 +1,13 @@
 .POSIX:
-.PHONY: default build diff switch update fmt check clean optimise test
+.PHONY: default build diff switch update fmt check clean optimise test hooks
 
 # Override with `make switch host=nixos` to build a different machine
 host ?= $(shell hostname -s)
 
 default: diff switch
+
+hooks:
+	git config core.hooksPath .githooks
 
 build:
 	DOTFILES_DIR='$(CURDIR)' ./scripts/rebuild.py build --flake '.#$(host)' --impure

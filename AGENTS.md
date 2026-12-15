@@ -21,6 +21,7 @@ hostname; override with `make <target> host=nixos`.
 - `make update` — `nix flake update`
 - `make fmt` — format all Nix with `nixfmt-tree`
 - `make check` — `nix flake check`
+- `make hooks` — configure git to use `.githooks/` (secret scan + skillshare audit on pre-commit)
 - `make clean` — garbage-collect old generations
 - `make optimise` — `nix store optimise`
 

@@ -49,6 +49,21 @@ in
           done
         fi
 
+        # Clean up legacy agent-setup MCP symlinks so skillshare sync mcp can
+        # manage the native regular files directly.
+        for legacyMcp in \
+          "$homeDir/.mcp.json" \
+          "$homeDir/.cursor/mcp.json" \
+          "$homeDir/.copilot/mcp-config.json"
+        do
+          if [ -L "$legacyMcp" ]; then
+            case "$(readlink "$legacyMcp")" in
+              "$agentSetup"/*) run rm -f "$legacyMcp" ;;
+            esac
+          fi
+        done
+
+        skillshareMcp="$homeDir/.config/skillshare/mcp.yaml"
         if [ -d "$agentSetup" ]; then
           link_if_exists() {
             src="$1"
@@ -62,11 +77,7 @@ in
           link_if_exists "$agentSetup/CLAUDE.md" "$homeDir/.claude/CLAUDE.md"
           link_if_exists "$agentSetup/settings.json" "$homeDir/.claude/settings.json"
           link_if_exists "$agentSetup/settings.local.json" "$homeDir/.claude/settings.local.json"
-          link_if_exists "$agentSetup/.mcp.json" "$homeDir/.mcp.json"
-          # Generated from .mcp.json by agent-setup/scripts/gen-mcp.py because
-          # Cursor and Copilot CLI use different schemas than Claude Code.
-          link_if_exists "$agentSetup/mcp/cursor.json" "$homeDir/.cursor/mcp.json"
-          link_if_exists "$agentSetup/mcp/copilot.json" "$homeDir/.copilot/mcp-config.json"
+          link_if_exists "$agentSetup/mcp/skillshare.yaml" "$skillshareMcp"
 
           # Expose work skills to skillshare via gitignored first-level links
           # (requires follow_source_links: true in config.yaml).
@@ -85,12 +96,22 @@ in
               run rm -f "$skillsSrc/$name"
             fi
           done
+          if [ -L "$skillshareMcp" ]; then
+            run rm -f "$skillshareMcp"
+          fi
+        fi
+
+        # Ensure sources.mcp exists even on hosts without agent-setup so
+        # `skillshare sync --all` and `skillshare mcp` succeed everywhere.
+        if [ ! -e "$skillshareMcp" ]; then
+          run mkdir -p "$(dirname "$skillshareMcp")"
+          run sh -c 'printf "servers: {}\n" > "$1"' _ "$skillshareMcp"
         fi
       '';
 
       home.activation.skillshareSync = lib.hm.dag.entryAfter [ "agentSetup" ] ''
         if [ -f "${config.home.homeDirectory}/.config/skillshare/config.yaml" ]; then
-          run ${pkgs.unstable.skillshare}/bin/skillshare sync -g --quiet || true
+          run ${pkgs.unstable.skillshare}/bin/skillshare sync -g --all --quiet || true
         fi
       '';
     };

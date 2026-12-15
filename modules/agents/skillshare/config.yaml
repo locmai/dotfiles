@@ -3,6 +3,10 @@
 sources:
   skills: ~/.config/skillshare/skills
   agents: ~/.config/skillshare/agents
+  mcp: mcp.yaml
+
+mcp:
+  targets: [claude, cursor, copilot]
 
 follow_source_links: true
 mode: merge

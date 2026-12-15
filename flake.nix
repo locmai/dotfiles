@@ -17,6 +17,11 @@
       url = "github:nklmilojevic/sofka";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not in nixpkgs; its go.mod tracks the newest Go, so build against unstable
+    skillshare = {
+      url = "github:runkids/skillshare";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
@@ -27,6 +32,7 @@
       nixos-hardware,
       home-manager,
       sofka,
+      skillshare,
       ...
     }:
     let
@@ -39,6 +45,7 @@
           unstable = import nixpkgs-unstable {
             inherit system;
             config = prev.config;
+            overlays = [ skillshare.overlays.default ];
           };
 
           unofficial = import ./pkgs { pkgs = final; };

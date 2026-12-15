@@ -150,7 +150,28 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "skillshare": "skillshare",
         "sofka": "sofka"
+      }
+    },
+    "skillshare": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797269238,
+        "narHash": "sha256-sC+rjOzW97ujNebYEcX7axcA/0LaClCVLrIEXQ+WLRw=",
+        "owner": "runkids",
+        "repo": "skillshare",
+        "rev": "4ffc5885966fb276945c04ea8919bbd8f8e87ef6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "runkids",
+        "repo": "skillshare",
+        "type": "github"
       }
     },
     "sofka": {

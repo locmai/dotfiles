@@ -139,6 +139,7 @@
       claude-code
       github-copilot-cli
       rtk
+      skillshare
 
       # MCP servers
       mcp-grafana

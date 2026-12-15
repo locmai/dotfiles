@@ -6,6 +6,6 @@
 modules/dotfiles/home/.config/github-copilot/
 build
 
-# Machine-local skillshare source links to private repos
-modules/agents/skillshare/skills/_agent-setup
-modules/agents/skillshare/skills/_cursor-team-kit
+# Git-backed skillshare source (symlink to ~/projects/locmai/skills at activation)
+modules/agents/skillshare/skills
+

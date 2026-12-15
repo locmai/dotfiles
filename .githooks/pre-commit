@@ -13,16 +13,6 @@ if [ ${#staged_files[@]} -eq 0 ]; then
   exit 0
 fi
 
-# 1. Block private skillshare source links from being committed
-for path in "${staged_files[@]}"; do
-  case "$path" in
-    modules/agents/skillshare/skills/_agent-setup*|modules/agents/skillshare/skills/_cursor-team-kit*)
-      echo "pre-commit: refusing to commit private skillshare link: $path" >&2
-      exit 1
-      ;;
-  esac
-done
-
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
@@ -41,43 +31,3 @@ if ! trivy_out=$(trivy fs --scanners secret --exit-code 1 --quiet "$tmpdir" 2>&1
   exit 1
 fi
 
-# 3. Audit any staged skills with skillshare
-skills_prefix="modules/agents/skillshare/skills/"
-staged_skills=()
-for path in "${staged_files[@]}"; do
-  case "$path" in
-    "$skills_prefix"*/*)
-      rest="${path#"$skills_prefix"}"
-      skill="${rest%%/*}"
-      already=0
-      for s in "${staged_skills[@]+"${staged_skills[@]}"}"; do
-        if [ "$s" = "$skill" ]; then
-          already=1
-          break
-        fi
-      done
-      if [ "$already" -eq 0 ]; then
-        staged_skills+=("$skill")
-      fi
-      ;;
-  esac
-done
-
-if [ ${#staged_skills[@]} -gt 0 ]; then
-  if ! command -v skillshare >/dev/null 2>&1; then
-    echo "pre-commit: skillshare not found on PATH (skip with --no-verify if bootstrapping)" >&2
-    exit 1
-  fi
-
-  for skill in "${staged_skills[@]}"; do
-    git ls-files -z --cached -- "${skills_prefix}${skill}" \
-      | git checkout-index -f --prefix="$tmpdir/" -z --stdin
-    skill_dir="$tmpdir/${skills_prefix}${skill}"
-    if [ -f "$skill_dir/SKILL.md" ]; then
-      if ! skillshare audit "$skill_dir" --no-tui --quiet --yes --threshold critical; then
-        echo "pre-commit: skillshare audit failed for $skill" >&2
-        exit 1
-      fi
-    fi
-  done
-fi

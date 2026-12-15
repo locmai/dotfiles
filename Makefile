@@ -11,7 +11,7 @@ build:
 
 diff: build
 	nix run nixpkgs#dix -- \
-		--verbose \
+		--verbose diff \
 		/nix/var/nix/profiles/system ./result
 
 switch:
